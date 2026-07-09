@@ -10,6 +10,7 @@ extends Control
 @onready var _port_edit: LineEdit = %PortEdit
 @onready var _host_button: Button = %HostButton
 @onready var _join_button: Button = %JoinButton
+@onready var _disconnect_button: Button = %DisconnectButton
 @onready var _status_label: Label = %StatusLabel
 @onready var _peer_list: ItemList = %PeerList
 
@@ -17,12 +18,14 @@ extends Control
 func _ready() -> void:
 	_host_button.pressed.connect(_on_host_pressed)
 	_join_button.pressed.connect(_on_join_pressed)
+	_disconnect_button.pressed.connect(_on_disconnect_pressed)
 
 	Network.server_started.connect(_on_server_started)
 	Network.client_connected.connect(_on_client_connected)
 	Network.client_disconnected.connect(_on_client_disconnected)
 	Network.join_succeeded.connect(_on_join_succeeded)
 	Network.join_failed.connect(_on_join_failed)
+	Network.disconnected_from_network.connect(_on_disconnected)
 
 
 func _on_host_pressed() -> void:
@@ -44,6 +47,16 @@ func _on_join_pressed() -> void:
 		_set_controls_disabled(true)
 	else:
 		_set_status("Failed to start connection (error %d)" % err)
+
+
+func _on_disconnect_pressed() -> void:
+	Network.disconnect_network()
+
+
+func _on_disconnected() -> void:
+	_set_status("Disconnected")
+	_set_controls_disabled(false)
+	_peer_list.clear()
 
 
 func _on_server_started() -> void:
@@ -78,11 +91,12 @@ func _set_status(text: String) -> void:
 	print(text)
 
 
-func _set_controls_disabled(disabled: bool) -> void:
-	_host_button.disabled = disabled
-	_join_button.disabled = disabled
-	_ip_edit.editable = not disabled
-	_port_edit.editable = not disabled
+func _set_controls_disabled(connected: bool) -> void:
+	_host_button.disabled = connected
+	_join_button.disabled = connected
+	_disconnect_button.disabled = not connected
+	_ip_edit.editable = not connected
+	_port_edit.editable = not connected
 
 
 func _add_peer_entry(id: int) -> void:

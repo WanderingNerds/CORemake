@@ -33,13 +33,22 @@ func _ready() -> void:
 ## Starts a listen server: this instance is both host and a player.
 ## Returns OK on success, or a Godot Error code on failure.
 func host_game(port: int = DEFAULT_PORT, max_clients: int = MAX_CLIENTS) -> Error:
+	print("Network.host_game() called — port=%d, max_clients=%d" % [port, max_clients])
+	print("  _peer = %s" % _peer)
+	print("  multiplayer.multiplayer_peer = %s" % multiplayer.multiplayer_peer)
+
 	if is_connected_to_network():
 		push_warning("Network: already connected, disconnect first")
 		return ERR_ALREADY_IN_USE
 
 	_peer = ENetMultiplayerPeer.new()
+	print("  Created new ENetMultiplayerPeer: %s" % _peer)
+
 	var err := _peer.create_server(port, max_clients)
+	print("  create_server() returned: %d" % err)
+
 	if err != OK:
+		print("  _peer.get_connection_status() = %d" % _peer.get_connection_status())
 		push_error("Network: failed to create server on port %d (error %d)" % [port, err])
 		_peer = null
 		return err
@@ -53,13 +62,22 @@ func host_game(port: int = DEFAULT_PORT, max_clients: int = MAX_CLIENTS) -> Erro
 ## Connects to a remote server as a client. Success/failure arrive later via
 ## the join_succeeded / join_failed signals (connection is asynchronous).
 func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
+	print("Network.join_game() called — address='%s', port=%d" % [address, port])
+	print("  _peer = %s" % _peer)
+	print("  multiplayer.multiplayer_peer = %s" % multiplayer.multiplayer_peer)
+
 	if is_connected_to_network():
 		push_warning("Network: already connected, disconnect first")
 		return ERR_ALREADY_IN_USE
 
 	_peer = ENetMultiplayerPeer.new()
+	print("  Created new ENetMultiplayerPeer: %s" % _peer)
+
 	var err := _peer.create_client(address, port)
+	print("  create_client() returned: %d" % err)
+
 	if err != OK:
+		print("  _peer.get_connection_status() = %d" % _peer.get_connection_status())
 		push_error("Network: failed to create client for %s:%d (error %d)" % [address, port, err])
 		_peer = null
 		return err
@@ -83,7 +101,8 @@ func is_server() -> bool:
 
 
 func is_connected_to_network() -> bool:
-	return multiplayer.multiplayer_peer != null
+	var peer = multiplayer.multiplayer_peer
+	return peer != null and not peer is OfflineMultiplayerPeer
 
 
 func get_peer_id() -> int:
