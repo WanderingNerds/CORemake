@@ -1,0 +1,4 @@
+# Godot 4 project-specific ignores
+.godot/
+*.translation
+export_presets.cfg
