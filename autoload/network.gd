@@ -89,6 +89,7 @@ func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
 
 ## Tears down the current connection (server or client) cleanly.
 func disconnect_network() -> void:
+	PlayerRegistry._clear()
 	if _peer:
 		_peer.close()
 	multiplayer.multiplayer_peer = null
@@ -116,13 +117,14 @@ func get_peer_id() -> int:
 func _on_peer_connected(id: int) -> void:
 	print("Network: peer connected -> %d" % id)
 	client_connected.emit(id)
-	# COR-10 hooks login/spawn logic here.
+	if is_server() and id != 1:
+		PlayerRegistry._on_peer_connected_server(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
 	print("Network: peer disconnected -> %d" % id)
+	PlayerRegistry._on_peer_disconnected(id)
 	client_disconnected.emit(id)
-	# COR-10 / COR-12 hook despawn + persistence logic here.
 
 
 func _on_connected_to_server() -> void:

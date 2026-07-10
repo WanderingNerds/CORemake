@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 Network="*res://autoload/network.gd"
+PlayerRegistry="*res://autoload/player_registry.gd"
 
 [rendering]
 
